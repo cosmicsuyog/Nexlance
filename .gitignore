@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+# Generated lockfile with no matching package manifest
+apps/package-lock.json
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Build output and generated artifacts
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local tooling and operating-system files
+.oneminutelogs/
+.DS_Store
+Thumbs.db
