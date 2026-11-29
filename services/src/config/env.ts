@@ -20,10 +20,40 @@ const parsePort = (value: string | undefined): number => {
   return port;
 };
 
+const nodeEnv = process.env.NODE_ENV || "development";
+const isProduction = nodeEnv === "production";
+const natsUrl = process.env.NATS_URL?.trim() ||
+  (isProduction ? undefined : "nats://localhost:4222");
+const natsCredsBase64 = process.env.NATS_CREDS_BASE64?.trim();
+
+if (!natsUrl) {
+  throw new Error(
+    "NATS configuration error: NATS_URL must be set when NODE_ENV=production.",
+  );
+}
+
+try {
+  const protocol = new URL(natsUrl).protocol;
+
+  if (protocol !== "nats:" && protocol !== "tls:") {
+    throw new Error("unsupported protocol");
+  }
+} catch {
+  throw new Error(
+    "NATS configuration error: NATS_URL must be a valid nats:// or tls:// URL.",
+  );
+}
+
+if (isProduction && !natsCredsBase64) {
+  throw new Error(
+    "NATS configuration error: NATS_CREDS_BASE64 must be set when NODE_ENV=production.",
+  );
+}
+
 export const env = {
   port: parsePort(process.env.PORT),
   clerkSecretKey: process.env.CLERK_SECRET_KEY,
-  nodeEnv: process.env.NODE_ENV || "development",
+  nodeEnv,
   redis: {
     host: process.env.REDIS_HOST ?? "localhost",
     port: parsePort(process.env.REDIS_PORT ?? "6379"),
@@ -43,5 +73,6 @@ export const env = {
   freelancerDashboard: process.env.FREELANCER_DASHBOARD,
   clientDashboard: process.env.CLIENT_DASHBOARD,
   agencyDashboard: process.env.AGENCY_DASHBOARD,
-  natsUrl: process.env.NATS_URL ?? "nats://localhost:4222",
+  natsUrl,
+  natsCredsBase64,
 } as const;

@@ -303,7 +303,8 @@ The ports below are the repository's documented local-development convention. Th
 | `PORT` | Express API port | `4000` |
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://<user>:<password>@<host>/<database>?sslmode=require` |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_DB` | Redis connection | `localhost`, `6379`, `<redis-password>`, `0` |
-| `NATS_URL` | NATS connection URL | `nats://localhost:4222` |
+| `NATS_URL` | NATS connection URL | Local: `nats://localhost:4222`; Render/Synadia Cloud: `tls://connect.ngs.global` |
+| `NATS_CREDS_BASE64` | Base64-encoded Synadia NATS user credentials document; required when `NODE_ENV=production` | `<base64-encoded-synadia-nats-user-creds-file>` |
 | `CLERK_SECRET_KEY` | Clerk backend credential | `<clerk-secret-key>` |
 | `IMAGEKIT_PRIVATE_KEY` | ImageKit server credential | `<imagekit-private-key>` |
 | `STRIPE_SECRET_KEY` | Stripe server credential | `<stripe-secret-key>` |
@@ -433,6 +434,12 @@ For production:
 3. Provide production environment variables through your deployment platform.
 4. Host PostgreSQL, Redis, and NATS as reachable services.
 5. Configure Clerk, Stripe, Daily, ImageKit, and OneMinute Logs for the deployed origins and webhook URLs.
+
+### Render with Synadia Cloud NATS
+
+For a Render production service, set `NODE_ENV=production`, `NATS_URL=tls://connect.ngs.global`, and `NATS_CREDS_BASE64` to the Base64 encoding of the **contents** of a Synadia NATS user `.creds` file. Add these through Render's secret environment-variable settings; do not add the `.creds` file or its Base64 value to the repository.
+
+In production, the API rejects a missing or malformed NATS URL or credentials value during startup. Local Docker Compose remains the default when `NODE_ENV` is not `production`, using `nats://localhost:4222` without credentials.
 
 ---
 
