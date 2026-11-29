@@ -12,6 +12,7 @@ import {
   emitNotification,
 } from "../modules/notifications/notification.sse.js";
 import { getNats } from "../config/nats.js";
+import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 
 const codec = JSONCodec<NotificationEvent>();
@@ -78,6 +79,7 @@ export const startNotificationConsumer = async () => {
     await manager.streams.add({
       name: NOTIFICATIONS_STREAM,
       subjects: [NOTIFICATIONS_SUBJECT],
+      max_bytes: env.natsStreamMaxBytes,
     });
   }
 

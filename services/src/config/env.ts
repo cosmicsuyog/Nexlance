@@ -20,6 +20,16 @@ const parsePort = (value: string | undefined): number => {
   return port;
 };
 
+const parseNatsStreamMaxBytes = (value: string | undefined): number => {
+  const maxBytes = Number(value ?? 50_000_000);
+
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new Error("NATS_STREAM_MAX_BYTES must be a positive integer.");
+  }
+
+  return maxBytes;
+};
+
 const nodeEnv = process.env.NODE_ENV || "development";
 const isProduction = nodeEnv === "production";
 const natsUrl = process.env.NATS_URL?.trim() ||
@@ -75,4 +85,5 @@ export const env = {
   agencyDashboard: process.env.AGENCY_DASHBOARD,
   natsUrl,
   natsCredsBase64,
+  natsStreamMaxBytes: parseNatsStreamMaxBytes(process.env.NATS_STREAM_MAX_BYTES),
 } as const;
