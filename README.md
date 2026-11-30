@@ -426,6 +426,12 @@ No `test` script is currently defined in the package manifests.
 
 ## 📦 Deployment
 
+### Clerk frontend proxy
+
+Set `NEXT_PUBLIC_CLERK_PROXY_URL=/__clerk` on each frontend Vercel project and redeploy so the public variable is included in the browser bundle. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the same production Clerk instance. Never commit their values. The admin application retains its separate administrator session authentication.
+
+In the production Clerk Dashboard, enable Frontend API proxying and configure the production domain/proxy URL for the deployed application. Verify your actual domains and OAuth redirect settings for Google and GitHub. After deployment, check `/__clerk/npm/@clerk/clerk-js@6/dist/clerk.browser.js` on each frontend origin: it must return JavaScript with HTTP 200. Proxy configuration alone does not verify these dashboard settings or the live response.
+
 The repository includes Docker Compose **only for Redis and NATS**. It does not include frontend/service Dockerfiles, Kubernetes manifests, CI workflows, or provider-specific deployment configuration.
 
 For production:

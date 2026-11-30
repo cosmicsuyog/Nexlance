@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 import { SESSION_COOKIE, verifySessionToken } from "./lib/admin-session";
 
-export async function proxy(request: NextRequest) {
+async function checkAdminSession(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const secret = process.env.ADMIN_SESSION_SECRET;
   const valid = secret ? await verifySessionToken(token, secret) : false;
@@ -12,6 +13,10 @@ export async function proxy(request: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
+export default clerkMiddleware(async (_auth, request) => checkAdminSession(request), {
+  frontendApiProxy: { enabled: true },
+});
+
 export const config = {
-  matcher: ["/((?!login|api/session|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|api/session|_next/static|_next/image|favicon.ico).*)", "/__clerk/(.*)"],
 };

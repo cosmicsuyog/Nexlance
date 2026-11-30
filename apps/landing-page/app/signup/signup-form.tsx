@@ -41,9 +41,17 @@ export function SignupForm({ role }: SignupFormProps) {
   useEffect(() => {
     if (!user) return;
     void (async () => {
-      goToBackendSync(user.unsafeMetadata.role, await getToken());
+      try {
+        if (!user.unsafeMetadata.role) {
+          await user.update({ unsafeMetadata: { ...user.unsafeMetadata, role } });
+        }
+        goToBackendSync(user.unsafeMetadata.role ?? role, await getToken({ skipCache: true }));
+      } catch {
+        setIsError(true);
+        setStatus("Unable to finish account setup. Please retry signup.");
+      }
     })();
-  }, [getToken, user]);
+  }, [getToken, user, role]);
 
   function getErrorMessage(error: unknown) {
     if (error instanceof Error) {
