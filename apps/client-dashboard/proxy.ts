@@ -22,7 +22,7 @@ const redirectToLandingPage = (request: NextRequest) =>
 const clerkOptions = {
   frontendApiProxy: { enabled: true },
   isSatellite: process.env.NEXT_PUBLIC_CLERK_IS_SATELLITE === "true",
-  domain: process.env.NEXT_PUBLIC_CLERK_DOMAIN,
+  proxyUrl: process.env.NEXT_PUBLIC_CLERK_PROXY_URL,
   signInUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
   signUpUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL,
   satelliteAutoSync: true,
