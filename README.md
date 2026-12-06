@@ -428,7 +428,7 @@ No `test` script is currently defined in the package manifests.
 
 ### Clerk frontend proxy
 
-Set `NEXT_PUBLIC_CLERK_PROXY_URL=/__clerk` on each frontend Vercel project and redeploy so the public variable is included in the browser bundle. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the same production Clerk instance. Never commit their values. The admin application retains its separate administrator session authentication.
+Set `NEXT_PUBLIC_CLERK_PROXY_URL=/__clerk` on each frontend Vercel project and redeploy so the public variable is included in the browser bundle. For dashboards hosted on separate domains, configure Clerk satellite variables such as `NEXT_PUBLIC_CLERK_IS_SATELLITE=true`, `NEXT_PUBLIC_CLERK_DOMAIN`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` so an existing session on the primary landing domain can synchronize. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the same production Clerk instance. Never commit their values. The admin application retains its separate administrator session authentication.
 
 In the production Clerk Dashboard, enable Frontend API proxying and configure the production domain/proxy URL for the deployed application. Verify your actual domains and OAuth redirect settings for Google and GitHub. After deployment, check `/__clerk/npm/@clerk/clerk-js@6/dist/clerk.browser.js` on each frontend origin: it must return JavaScript with HTTP 200. Proxy configuration alone does not verify these dashboard settings or the live response.
 

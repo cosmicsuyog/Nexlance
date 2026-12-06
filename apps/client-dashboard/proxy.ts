@@ -19,6 +19,15 @@ const redirectToLandingPage = (request: NextRequest) =>
     ),
   );
 
+const clerkOptions = {
+  frontendApiProxy: { enabled: true },
+  isSatellite: process.env.NEXT_PUBLIC_CLERK_IS_SATELLITE === "true",
+  domain: process.env.NEXT_PUBLIC_CLERK_DOMAIN,
+  signInUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
+  signUpUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL,
+  satelliteAutoSync: true,
+};
+
 export default clerkMiddleware(async (auth, request) => {
   if (request.nextUrl.pathname === "/api/me") {
     return NextResponse.next();
@@ -78,7 +87,7 @@ export default clerkMiddleware(async (auth, request) => {
     console.error("Client account status check failed.", error);
     return redirectToLandingPage(request);
   }
-}, { frontendApiProxy: { enabled: true } });
+}, clerkOptions);
 
 export const config = {
   matcher: [
