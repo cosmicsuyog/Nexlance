@@ -404,7 +404,7 @@ export function ProfilePanel() {
 
       await queryClient.invalidateQueries({ queryKey: ["agency-mine"] });
       setSaved(true);
-      window.location.assign("/profile");
+      window.location.assign("/agency/profile");
     } catch (err) {
       setError(
         err instanceof Error

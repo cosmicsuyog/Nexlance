@@ -47,8 +47,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={async () => {
-              await fetch("/api/session", { method: "DELETE" });
-              window.location.href = "/login";
+              await fetch("/admin/api/session", { method: "DELETE" });
+              window.location.href = "/admin/login";
             }}
             className="ml-auto flex h-9 items-center gap-1.5 rounded-xl border border-black/8 px-3 text-xs font-semibold text-[#656b63] hover:bg-[#f5f6f3]"
           >

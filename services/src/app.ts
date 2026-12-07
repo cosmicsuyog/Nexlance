@@ -47,6 +47,7 @@ app.use(
 app.use(express.json({ limit: "20mb" }));
 const allowedOrigins = new Set([
   "https://nexlance.vercel.app",
+  "https://nexlance-nine.vercel.app",
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",

@@ -312,7 +312,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
 
       setSaved(true);
       toast.success("Account updated successfully!");
-      window.location.assign("/profile");
+      window.location.assign("/client/profile");
     } catch (error) {
       console.error("Client profile update failed.", error);
       setFormError(

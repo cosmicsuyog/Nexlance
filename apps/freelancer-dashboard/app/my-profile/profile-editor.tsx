@@ -803,7 +803,7 @@ export function ProfileEditor({
       setSaved(true);
       toast.success("Profile saved successfully.");
       window.setTimeout(() => setSaved(false), 3000);
-      window.location.assign("/my-profile");
+      window.location.assign("/freelancer/my-profile");
     },
     onError: (error) => {
       toast.error(

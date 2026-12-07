@@ -78,8 +78,14 @@ export async function GET(request: NextRequest) {
         ? process.env.NEXT_PUBLIC_CLIENT_DASHBOARD
         : process.env.NEXT_PUBLIC_FREELANCER_DASHBOARD;
 
+    if (!dashboardUrl) {
+      console.error(`Dashboard URL is not configured for role ${role}.`);
+      return redirectToError(request, "dashboard_unavailable");
+    }
+
+    const dashboardBase = dashboardUrl.replace(/\/+$/, "");
     return NextResponse.redirect(
-      new URL(isOnboarded ? "/" : "/profile/edit", dashboardUrl),
+      `${dashboardBase}${isOnboarded ? "/" : "/profile/edit"}`,
       303,
     );
   } catch (error) {

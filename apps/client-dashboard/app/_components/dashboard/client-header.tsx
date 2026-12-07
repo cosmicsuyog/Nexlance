@@ -401,7 +401,7 @@ function AccountMenu() {
               data-clerk-account-trigger
               onClick={() => {
                 setOpen(false);
-                window.location.assign("/settings?section=account");
+                window.location.assign("/client/settings?section=account");
               }}
               className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-[#f4f6f2]"
             >
