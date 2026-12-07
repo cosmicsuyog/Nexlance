@@ -82,7 +82,7 @@ export default clerkMiddleware(async (auth, request) => {
     console.error("Client account status check failed.", error);
     return redirectToLandingPage(request);
   }
-});
+}, { proxyUrl: process.env.NEXT_PUBLIC_CLERK_PROXY_URL });
 
 export const config = {
   matcher: [

@@ -41,7 +41,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${fraunces.variable} ${DMSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider>{children}</ClerkProvider>
+        <ClerkProvider proxyUrl={process.env.NEXT_PUBLIC_CLERK_PROXY_URL}>
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );

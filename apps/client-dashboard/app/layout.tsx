@@ -25,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} antialiased`}>
       <body>
-        <ClerkProvider>
+        <ClerkProvider proxyUrl={process.env.NEXT_PUBLIC_CLERK_PROXY_URL}>
           <Provider>{children}</Provider>
           <Toaster />
         </ClerkProvider>
