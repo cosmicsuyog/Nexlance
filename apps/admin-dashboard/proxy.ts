@@ -8,7 +8,7 @@ async function checkAdminSession(request: NextRequest) {
   if (valid) return NextResponse.next();
 
   const loginUrl = new URL("/admin/login", request.url);
-  loginUrl.searchParams.set("next", request.nextUrl.pathname);
+  loginUrl.searchParams.set("next", `/admin${request.nextUrl.pathname}`);
   return NextResponse.redirect(loginUrl);
 }
 
