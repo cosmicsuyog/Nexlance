@@ -14,7 +14,7 @@ export default function LoginPage() {
     setSubmitting(true);
     setError("");
     try {
-      const response = await fetch("/api/session", {
+      const response = await fetch("/admin/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
@@ -24,7 +24,7 @@ export default function LoginPage() {
         throw new Error(result.message || "Incorrect password.");
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.href = next && next.startsWith("/") ? next : "/";
+      window.location.href = next && next.startsWith("/") ? next : "/admin/";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Incorrect password.");
       setSubmitting(false);

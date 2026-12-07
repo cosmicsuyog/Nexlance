@@ -20,7 +20,11 @@ const redirectToLandingPage = (request: NextRequest) =>
   );
 
 export default clerkMiddleware(async (auth, request) => {
-  if (request.nextUrl.pathname === "/api/me") {
+  const appPath = request.nextUrl.pathname.startsWith("/freelancer")
+    ? request.nextUrl.pathname.slice("/freelancer".length) || "/"
+    : request.nextUrl.pathname;
+
+  if (appPath === "/api/me") {
     return NextResponse.next();
   }
 
@@ -37,7 +41,7 @@ export default clerkMiddleware(async (auth, request) => {
 
     if (cookie) headers.set("cookie", cookie);
     if (authorization) headers.set("authorization", authorization);
-    const meResponse = await fetch(new URL("/api/me", request.url), {
+    const meResponse = await fetch(new URL("/freelancer/api/me", request.url), {
       headers,
       cache: "no-store",
     });
@@ -63,14 +67,14 @@ export default clerkMiddleware(async (auth, request) => {
       return redirectToLandingPage(request);
     }
 
-    const isEditingProfile = request.nextUrl.pathname === "/profile/edit";
+    const isEditingProfile = appPath === "/profile/edit";
 
     if (!account.data.isOnboarded) {
       if (isEditingProfile) {
         return NextResponse.next();
       }
 
-      return NextResponse.redirect(new URL("/profile/edit", request.url));
+      return NextResponse.redirect(new URL("/freelancer/profile/edit", request.url));
     }
 
     return NextResponse.next();
@@ -78,11 +82,10 @@ export default clerkMiddleware(async (auth, request) => {
     console.error("Freelancer account status check failed.", error);
     return redirectToLandingPage(request);
   }
-}, { frontendApiProxy: { enabled: true } });
+});
 
 export const config = {
   matcher: [
-    "/__clerk/(.*)",
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],

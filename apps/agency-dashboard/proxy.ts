@@ -19,7 +19,11 @@ const redirectToLandingPage = (request: NextRequest) =>
   );
 
 export default clerkMiddleware(async (auth, request) => {
-  if (request.nextUrl.pathname === "/api/me") {
+  const appPath = request.nextUrl.pathname.startsWith("/agency")
+    ? request.nextUrl.pathname.slice("/agency".length) || "/"
+    : request.nextUrl.pathname;
+
+  if (appPath === "/api/me") {
     return NextResponse.next();
   }
 
@@ -35,7 +39,7 @@ export default clerkMiddleware(async (auth, request) => {
 
     if (cookie) headers.set("cookie", cookie);
     if (authorization) headers.set("authorization", authorization);
-    const meResponse = await fetch(new URL("/api/me", request.url), {
+    const meResponse = await fetch(new URL("/agency/api/me", request.url), {
       headers,
       cache: "no-store",
     });
@@ -49,14 +53,14 @@ export default clerkMiddleware(async (auth, request) => {
       return redirectToLandingPage(request);
     }
 
-    const isEditingProfile = request.nextUrl.pathname === "/profile/edit";
+    const isEditingProfile = appPath === "/profile/edit";
 
     if (!account.data.isOnboarded) {
       if (isEditingProfile) {
         return NextResponse.next();
       }
 
-      return NextResponse.redirect(new URL("/profile/edit", request.url));
+      return NextResponse.redirect(new URL("/agency/profile/edit", request.url));
     }
 
     return NextResponse.next();
@@ -64,11 +68,10 @@ export default clerkMiddleware(async (auth, request) => {
     console.error("Agency account status check failed.", error);
     return redirectToLandingPage(request);
   }
-}, { frontendApiProxy: { enabled: true } });
+});
 
 export const config = {
   matcher: [
-    "/__clerk/(.*)",
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],

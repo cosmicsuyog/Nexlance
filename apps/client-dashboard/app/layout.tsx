@@ -25,13 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} antialiased`}>
       <body>
-        <ClerkProvider
-          isSatellite={process.env.NEXT_PUBLIC_CLERK_IS_SATELLITE === "true"}
-          proxyUrl={process.env.NEXT_PUBLIC_CLERK_PROXY_URL}
-          signInUrl={process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL}
-          signUpUrl={process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL}
-          satelliteAutoSync
-        >
+        <ClerkProvider>
           <Provider>{children}</Provider>
           <Toaster />
         </ClerkProvider>

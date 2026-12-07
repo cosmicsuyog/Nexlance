@@ -19,17 +19,12 @@ const redirectToLandingPage = (request: NextRequest) =>
     ),
   );
 
-const clerkOptions = {
-  frontendApiProxy: { enabled: true },
-  isSatellite: process.env.NEXT_PUBLIC_CLERK_IS_SATELLITE === "true",
-  proxyUrl: process.env.NEXT_PUBLIC_CLERK_PROXY_URL,
-  signInUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
-  signUpUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL,
-  satelliteAutoSync: true,
-};
-
 export default clerkMiddleware(async (auth, request) => {
-  if (request.nextUrl.pathname === "/api/me") {
+  const appPath = request.nextUrl.pathname.startsWith("/client")
+    ? request.nextUrl.pathname.slice("/client".length) || "/"
+    : request.nextUrl.pathname;
+
+  if (appPath === "/api/me") {
     return NextResponse.next();
   }
 
@@ -46,7 +41,7 @@ export default clerkMiddleware(async (auth, request) => {
 
     if (cookie) headers.set("cookie", cookie);
     if (authorization) headers.set("authorization", authorization);
-    const meResponse = await fetch(new URL("/api/me", request.url), {
+    const meResponse = await fetch(new URL("/client/api/me", request.url), {
       headers,
       cache: "no-store",
     });
@@ -72,14 +67,14 @@ export default clerkMiddleware(async (auth, request) => {
       return redirectToLandingPage(request);
     }
 
-    const isEditingProfile = request.nextUrl.pathname === "/profile/edit";
+    const isEditingProfile = appPath === "/profile/edit";
 
     if (!account.data.isOnboarded) {
       if (isEditingProfile) {
         return NextResponse.next();
       }
 
-      return NextResponse.redirect(new URL("/profile/edit", request.url));
+      return NextResponse.redirect(new URL("/client/profile/edit", request.url));
     }
 
     return NextResponse.next();
@@ -87,11 +82,10 @@ export default clerkMiddleware(async (auth, request) => {
     console.error("Client account status check failed.", error);
     return redirectToLandingPage(request);
   }
-}, clerkOptions);
+});
 
 export const config = {
   matcher: [
-    "/__clerk/(.*)",
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],

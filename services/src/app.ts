@@ -45,7 +45,28 @@ app.use(
 );
 
 app.use(express.json({ limit: "20mb" }));
-app.use(cors());
+const allowedOrigins = new Set([
+  "https://nexlance.vercel.app",
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:3002",
+  "http://localhost:3003",
+  "http://localhost:3004",
+]);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Origin is not allowed by the API CORS policy."));
+    },
+    credentials: true,
+  }),
+);
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (_request, response) => {

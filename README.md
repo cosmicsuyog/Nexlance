@@ -280,10 +280,10 @@ The ports below are the repository's documented local-development convention. Th
 | Location | Purpose | Command | Local URL |
 | --- | --- | --- | --- |
 | 🏠 `apps/landing-page` | Public landing site, discovery, sign-up, legal pages | `npm run dev -- --port 3000` | http://localhost:3000 |
-| 🧑‍💻 `apps/freelancer-dashboard` | Jobs, proposals, contracts, finance, messaging, profile | `npm run dev -- --port 3001` | http://localhost:3001 |
-| 🏢 `apps/client-dashboard` | Job posting, hiring, contracts, finance, messaging, profile | `npm run dev -- --port 3002` | http://localhost:3002 |
-| 👥 `apps/agency-dashboard` | Work, proposals, contracts, team, finance, messaging | `npm run dev -- --port 3003` | http://localhost:3003 |
-| 🛡️ `apps/admin-dashboard` | Operations, system health, Redis inspection, logs | `npm run dev -- --port 3004` | http://localhost:3004 |
+| 🧑‍💻 `apps/freelancer-dashboard` | Jobs, proposals, contracts, finance, messaging, profile | `npm run dev -- --port 3001` | http://localhost:3000/freelancer (direct app: http://localhost:3001/freelancer) |
+| 🏢 `apps/client-dashboard` | Job posting, hiring, contracts, finance, messaging, profile | `npm run dev -- --port 3002` | http://localhost:3000/client (direct app: http://localhost:3002/client) |
+| 👥 `apps/agency-dashboard` | Work, proposals, contracts, team, finance, messaging | `npm run dev -- --port 3003` | http://localhost:3000/agency (direct app: http://localhost:3003/agency) |
+| 🛡️ `apps/admin-dashboard` | Operations, system health, Redis inspection, logs | `npm run dev -- --port 3004` | http://localhost:3000/admin (direct app: http://localhost:3004/admin) |
 | ⚙️ `services` | REST API, Socket.IO, webhooks, notification consumer, payout scheduler | `npm run dev` | http://localhost:4000 |
 
 ---
@@ -315,7 +315,7 @@ The ports below are the repository's documented local-development convention. Th
 | `DAILY_API_KEY`, `DAILY_WEBHOOK_SECRET` | Daily API and webhook credentials | `<daily-api-key>`, `<daily-webhook-secret>` |
 | `ONE_MINUTE_LOGS_API_KEY` | OneMinute Logs credential (**required during API startup**) | `<oneminute-logs-api-key>` |
 | `ADMIN_DASHBOARD_PASSWORD`, `ADMIN_SESSION_SECRET` | Admin authentication/session configuration | `<admin-password>`, `<long-random-session-secret>` |
-| `FREELANCER_DASHBOARD`, `CLIENT_DASHBOARD`, `AGENCY_DASHBOARD` | API redirects to the browser apps | `http://localhost:3001`, `http://localhost:3002`, `http://localhost:3003` |
+| `FREELANCER_DASHBOARD`, `CLIENT_DASHBOARD`, `AGENCY_DASHBOARD` | API redirects to the browser apps | `http://localhost:3000/freelancer`, `http://localhost:3000/client`, `http://localhost:3000/agency` |
 
 </details>
 
@@ -330,9 +330,9 @@ The ports below are the repository's documented local-development convention. Th
 | `CLERK_SECRET_KEY` | Clerk server-side key for Next.js route handlers | `<clerk-secret-key>` |
 | `NEXT_PUBLIC_SERVER_URI` | API base URL | `http://localhost:4000/api/v1` |
 | `NEXT_PUBLIC_LANDING_PAGE` | Landing-page URL used by dashboard redirects | `http://localhost:3000` |
-| `NEXT_PUBLIC_FREELANCER_DASHBOARD` | Freelancer workspace URL | `http://localhost:3001` |
-| `NEXT_PUBLIC_CLIENT_DASHBOARD` | Client workspace URL | `http://localhost:3002` |
-| `NEXT_PUBLIC_AGENCY_DASHBOARD` | Agency workspace URL | `http://localhost:3003` |
+| `NEXT_PUBLIC_FREELANCER_DASHBOARD` | Freelancer workspace URL | `http://localhost:3000/freelancer` |
+| `NEXT_PUBLIC_CLIENT_DASHBOARD` | Client workspace URL | `http://localhost:3000/client` |
+| `NEXT_PUBLIC_AGENCY_DASHBOARD` | Agency workspace URL | `http://localhost:3000/agency` |
 | `ADMIN_SESSION_SECRET` | Admin-session secret used by the admin app | `<long-random-session-secret>` |
 
 </details>
@@ -426,11 +426,11 @@ No `test` script is currently defined in the package manifests.
 
 ## 📦 Deployment
 
-### Clerk frontend proxy
+### Clerk and Vercel Multi-Zones
 
-Set `NEXT_PUBLIC_CLERK_PROXY_URL=/__clerk` on each frontend Vercel project and redeploy so the public variable is included in the browser bundle. For dashboards hosted on separate domains with proxying enabled, configure `NEXT_PUBLIC_CLERK_IS_SATELLITE=true`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` so an existing session on the primary landing domain can synchronize. Do not set `NEXT_PUBLIC_CLERK_DOMAIN` when using the proxy; configure the full proxy URL in the Clerk Dashboard satellite-domain settings instead. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` from the same production Clerk instance. Never commit their values. The admin application retains its separate administrator session authentication.
+The production deployment uses one browser origin with separate Vercel projects: `https://nexlance.vercel.app/`, `/client`, `/freelancer`, `/agency`, and `/admin`. Deploy the four dashboard projects first with their base paths, then deploy the landing project with `CLIENT_URL`, `FREELANCER_URL`, `AGENCY_URL`, and `ADMIN_URL` pointing to the corresponding dashboard deployment origins. The landing project rewrites those paths to the dashboard projects while the browser stays on the shared hostname.
 
-In the production Clerk Dashboard, enable Frontend API proxying and configure the production domain/proxy URL for the deployed application. Verify your actual domains and OAuth redirect settings for Google and GitHub. After deployment, check `/__clerk/npm/@clerk/clerk-js@6/dist/clerk.browser.js` on each frontend origin: it must return JavaScript with HTTP 200. Proxy configuration alone does not verify these dashboard settings or the live response.
+This free-plan setup does not use Clerk satellite configuration. Remove `NEXT_PUBLIC_CLERK_IS_SATELLITE`, `NEXT_PUBLIC_CLERK_DOMAIN`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, and `NEXT_PUBLIC_CLERK_PROXY_URL` from dashboard deployments. Use the same production `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY` in the Clerk-enabled apps. The admin application keeps its independent admin session authentication.
 
 The repository includes Docker Compose **only for Redis and NATS**. It does not include frontend/service Dockerfiles, Kubernetes manifests, CI workflows, or provider-specific deployment configuration.
 
